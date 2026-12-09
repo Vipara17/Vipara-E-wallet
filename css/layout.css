@@ -131,7 +131,7 @@ body.section-screen::before { background: transparent; }
 @keyframes vipara-float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)} }
 @keyframes vipara-spin { to{transform:rotate(395deg)} }
 .home-promo-panel { position:sticky; top:24px; display:grid; gap:14px; padding:12px; }
-.home-promo-panel .promo-ad { min-height:280px; }
+.home-promo-panel .promo-ad { min-height:220px; }
 .home-load-ad-gallery { display:grid; gap:12px; }
 .home-load-ad { display:block; width:100%; overflow:hidden; padding:0; text-align:left; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:16px; cursor:pointer; box-shadow:0 10px 24px rgba(30,10,50,.12); backdrop-filter:blur(var(--glass-blur)); -webkit-backdrop-filter:blur(var(--glass-blur)); transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease; }
 .home-load-ad:hover { transform:translateY(-2px); border-color:var(--pri); box-shadow:0 14px 28px rgba(106,46,130,.2); }
