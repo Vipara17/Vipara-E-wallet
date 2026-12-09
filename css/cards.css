@@ -178,3 +178,11 @@
 .nocards > .icon { width: 2rem; height: 2rem; color: var(--pri); }
 .nocards > div { flex: 1; min-width: 0; }
 .nocards p { margin: 0.15rem 0 0; }
+
+/* Home panels use a lighter glass treatment so the wallpaper shows through. */
+.home-section-box,
+.home-content > .verify-banner {
+  background: linear-gradient(145deg, rgba(20, 10, 34, 0.28), rgba(8, 5, 18, 0.18));
+}
+
+.home-layout .quick button { background: rgba(15, 9, 24, 0.24); }
