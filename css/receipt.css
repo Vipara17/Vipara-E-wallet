@@ -1,0 +1,33 @@
+/* White receipt shown after a payment: violet and red header, white sheet, dashed rows. */
+dialog.is-receipt { max-width: 380px; padding: 0; overflow: visible; background: transparent; border: 0; box-shadow: none; }
+dialog.is-receipt::backdrop { background: rgba(10, 6, 18, 0.82); backdrop-filter: blur(3px); }
+dialog.is-receipt > [data-a="close"] { margin-top: 0.8rem; color: #fff; background: var(--btn); border: 0; }
+
+.receipt {
+  overflow: hidden; color: #1b1030; background: #fff; border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55); animation: receipt-in 0.35s ease-out;
+}
+.receipt__head {
+  display: flex; align-items: center; gap: 0.6rem; padding: 0.9rem 1.1rem; color: #fff;
+  font: 700 1rem var(--font-display); background: linear-gradient(135deg, #3b0764, #7e22ce 55%, #e11d48);
+}
+.receipt__logo { display: grid; place-items: center; width: 28px; height: 28px; background: rgba(255, 255, 255, 0.22); border-radius: 8px; }
+.receipt__status { display: grid; justify-items: center; gap: 0.15rem; padding: 1.2rem 1rem 0.9rem; text-align: center; }
+.receipt__status p { margin: 0; color: #6b5f86; font-weight: 600; }
+.receipt__check { display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 0.4rem; color: #7e22ce; font-size: 1.4rem; font-weight: 700; background: #f3e8ff; border-radius: 50%; }
+.receipt__amount { font: 700 2rem var(--font-display); overflow-wrap: anywhere; }
+.receipt__when { color: #6b5f86; font-size: 0.85rem; }
+.receipt__rows { margin: 0; padding: 0 1.1rem; }
+.receipt__rows > div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0; border-top: 1px dashed #d9cdf0; }
+.receipt__rows dt { flex: none; color: #6b5f86; }
+.receipt__rows dd { min-width: 0; margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.receipt__totals { margin-top: 0.3rem; }
+.receipt__totals .is-total { font-weight: 700; }
+.receipt__totals .is-total dd { color: #7e22ce; }
+.receipt__ref { margin: 0.4rem 0 0; padding: 0.8rem 1.1rem; color: #6b5f86; font-size: 0.85rem; text-align: center; background: #faf5ff; }
+.receipt__ref b { color: #1b1030; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.receipt__actions { padding: 0.7rem 1.1rem 1rem; text-align: center; }
+.receipt .btn.sec { color: #6d28d9; border-color: #6d28d9; }
+.receipt .btn.sec:hover:not(:disabled) { background: #f3e8ff; }
+@keyframes receipt-in { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .receipt { animation: none; } }

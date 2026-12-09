@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A0612">
+  <meta name="description" content="Vipara: a browser-based digital wallet demo. No real banks or payments.">
+  <title>Vipara E-wallet</title>
+  <meta name="application-name" content="Vipara">
+  <link rel="icon" type="image/svg+xml" href="assets/vipara-icon.svg">
+
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Manrope:wght@400;600;700&display=swap">
+
+  <link rel="stylesheet" href="css/tokens.css?v=20261209-glass-1">
+  <link rel="stylesheet" href="css/base.css?v=20261209-startup-1">
+  <link rel="stylesheet" href="css/layout.css?v=20261209-nav-placement-1">
+  <link rel="stylesheet" href="css/components.css?v=20261209-cancel-1">
+  <link rel="stylesheet" href="css/cards.css?v=20261209-primary-cancel-1">
+  <link rel="stylesheet" href="css/receipt.css">
+  <link rel="stylesheet" href="css/activity.css">
+  <link rel="stylesheet" href="css/auth.css?v=20261209-glass-1">
+  <link rel="stylesheet" href="css/verify.css">
+  <link rel="stylesheet" href="css/responsive.css?v=20261209-1">
+</head>
+<body>
+  <div id="app-loading" class="app-loading" role="status" aria-live="polite" aria-label="Loading Vipara">
+    <div class="app-loading__content">
+      <div class="app-loading__mark" aria-hidden="true">V</div>
+      <strong>Vipara</strong>
+      <span>Preparing your wallet</span>
+      <div class="app-loading__track" role="progressbar" aria-label="Loading"></div>
+    </div>
+  </div>
+  <div id="app"></div>
+  <dialog id="dlg"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <noscript>Vipara Wallet needs JavaScript to run.</noscript>
+  <script>
+    window.viparaStartupFailure = (message) => {
+      const loader = document.getElementById("app-loading");
+      const content = loader && loader.querySelector(".app-loading__content");
+      if (!content || content.querySelector(".app-loading__error")) return;
+      const error = document.createElement("p");
+      error.className = "app-loading__error";
+      error.setAttribute("role", "alert");
+      error.textContent = message;
+      content.appendChild(error);
+    };
+    window.addEventListener("error", (event) => {
+      const target = event.target;
+      if (target && target.tagName === "SCRIPT") {
+        window.viparaStartupFailure(`Could not load ${target.getAttribute("src") || "an app script"}. Ensure the complete js/ folder was deployed.`);
+      } else if (event.error) {
+        window.viparaStartupFailure(`JavaScript startup error: ${event.message} (line ${event.lineno}).`);
+      }
+    }, true);
+    window.addEventListener("unhandledrejection", (event) => {
+      const reason = event.reason;
+      window.viparaStartupFailure(`Startup failed: ${reason instanceof Error ? reason.message : String(reason)}`);
+    });
+  </script>
+
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+    <symbol id="icon-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="icon-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/></symbol>
+    <symbol id="icon-receive" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
+    <symbol id="icon-scan" viewBox="0 0 24 24"><path d="M4 8V4h4m8 0h4v4M4 16v4h4m8 0h4v-4M7 12h10"/></symbol>
+    <symbol id="icon-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/></symbol>
+    <symbol id="icon-bills" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h7"/></symbol>
+    <symbol id="icon-transfer" viewBox="0 0 24 24"><path d="M4 7h15l-3-3m4 13H5l3 3"/></symbol>
+    <symbol id="icon-cards" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-14 5h4"/></symbol>
+    <symbol id="icon-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="icon-eyeOff" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10 10 0 0 1 12 5c6.5 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7a10 10 0 0 0 4-.8"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="icon-unlock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2m-3.5 10v2"/></symbol>
+    <symbol id="icon-contactless" viewBox="0 0 24 24"><path d="M8 9a5 5 0 0 0 0 6m4-9a9 9 0 0 0 0 12m4-15a13 13 0 0 0 0 18"/></symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="icon-message" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24"><path d="m10.3 3.9-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.1l-8-14a2 2 0 0 0-3.4 0zM12 9v4m0 4h.01"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></symbol>
+    <symbol id="icon-keypad" viewBox="0 0 24 24"><circle cx="6" cy="6" r="1"/><circle cx="12" cy="6" r="1"/><circle cx="18" cy="6" r="1"/><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/><circle cx="6" cy="18" r="1"/><circle cx="12" cy="18" r="1"/><circle cx="18" cy="18" r="1"/></symbol>
+    <symbol id="icon-fingerprint" viewBox="0 0 24 24"><path d="M12 11a2 2 0 0 0-2 2c0 3-.5 5.5-1.5 7M14 13c0 3.5-.3 6-1 8M8 14c-.1 2-.4 3.8-1 5m9-7v2c0 2.8.4 5 1.2 6.5M5 11a7 7 0 0 1 14 0m-17 1a10 10 0 0 1 20 0"/></symbol>
+    <symbol id="icon-backspace" viewBox="0 0 24 24"><path d="M9 5H21V19H9l-7-7zM12 9l6 6m0-6-6 6"/></symbol>
+  </svg>
+  <template id="ui-icon"><svg class="icon {{className}}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#icon-{{name}}"></use></svg></template>
+  <template id="ui-nav-link"><a class="navlink{{activeClass}}" href="#{{id}}" data-a="go" data-v="{{id}}" {{{current}}}>{{{icon}}}<span>{{label}}</span></a></template>
+  <template id="ui-menu-button"><button type="button" class="menu-btn section-shortcut" data-a="toggleMenu" aria-controls="drawer" aria-expanded="false" aria-label="Open sections"><span></span><span></span><span></span></button></template>
+  <template id="ui-cancel-button"><button type="button" class="btn cancel" data-a="backToPreviousPage">Cancel</button></template>
+  <template id="ui-shell-header"><span class="greeting">Hello, <b>{{firstName}}</b></span></template>
+  <template id="ui-shell">
+    <div class="shell">
+      {{{menuButton}}}
+      <button type="button" class="scrim" data-a="closeMenu" aria-label="Close sections"></button>
+      <aside class="sidebar" id="drawer">
+        <div class="logo"><img class="logo-v" src="assets/vipara-icon.svg" alt="" aria-hidden="true">{{brand}}</div>
+        <nav aria-label="Sections">{{{navLinks}}}</nav>
+      </aside>
+      <div class="top{{topClass}}">
+        {{{headerContent}}}
+        <div class="top-actions"><button type="button" class="profile-shortcut" data-a="go" data-v="account" aria-label="My Account">{{{profileIcon}}}</button></div>
+      </div>
+      <main>{{{view}}}</main>
+      <button type="button" class="scroll-rail" data-a="scrollPage" aria-label="Scroll to bottom"></button>
+    </div>
+  </template>
+  <template id="ui-field">
+    <label class="f"><span>{{label}}</span><input name="{{name}}" {{{attrs}}}></label>
+  </template>
+  <template id="ui-select">
+    <label class="f"><span>{{label}}</span><select name="{{name}}" {{{attrs}}}>{{{options}}}</select></label>
+  </template>
+  <template id="ui-option"><option value="{{value}}" {{{selected}}}>{{label}}</option></template>
+  <template id="ui-option-placeholder"><option value="" disabled {{{selected}}}>{{label}}</option></template>
+  <template id="ui-address-other"><option value="{{value}}" {{{selected}}}>Other</option></template>
+  <template id="ui-optgroup"><optgroup label="{{label}}">{{{options}}}</optgroup></template>
+  <template id="ui-profile-fields">
+    {{{nameField}}}{{{mobileField}}}{{{emailField}}}{{{birthField}}}
+    {{{lockedNote}}}<h3>Home address</h3>{{{addressFields}}}
+  </template>
+  <template id="ui-address-fields">
+    <div class="address" data-live="address">
+      {{{region}}}{{{province}}}{{{city}}}
+      <label class="f" data-other-city {{{otherHidden}}}><span>Your city or municipality</span><input name="cityOther" placeholder="Enter city or municipality" value="{{otherCity}}" {{{otherRequired}}}></label>
+      {{{street}}}{{{zip}}}
+    </div>
+  </template>
+  <template id="ui-tx-row">
+    <button type="button" class="row row--btn" data-a="showReceipt" data-id="{{id}}" aria-label="Receipt: {{title}}">
+      <span class="row__main"><b>{{title}}</b><small class="mut">{{when}}{{note}}</small></span>
+      <span class="{{amountClass}}">{{sign}}{{amount}}</span>
+    </button>
+  </template>
+  <template id="ui-bank-card">
+    <article class="bank-card bank-card--{{kind}}{{frozenClass}}{{stackedClass}}" data-kind="{{kind}}" aria-label="{{title}} ending in {{lastFour}}">
+      <div class="bank-card__top"><span class="bank-card__brand">Vipara</span><span class="bank-card__tag">{{tag}}</span></div>
+      <div class="bank-card__chipline">{{{chip}}}{{{contactless}}}</div>
+      <div class="bank-card__number">{{number}}</div>
+      <div class="bank-card__bottom">
+        <div class="bank-card__holder"><small>Card holder</small><b>{{holder}}</b></div>
+        <div><small>Valid thru</small><b>{{expiry}}</b></div>
+        <div><small>CVV</small><b>{{cvv}}</b></div>
+        <span class="bank-card__network">VISA</span>
+      </div>
+      {{{frozenNotice}}}
+    </article>
+  </template>
+  <template id="view-send">
+    <h2>Send money</h2>
+    <form class="card" data-f="send">
+      {{{recipient}}}{{{amount}}}{{{note}}}
+      <button class="btn">Review transfer</button>
+      {{{cancelButton}}}
+    </form>
+  </template>
+  <template id="view-receive">
+    <h2>Receive money</h2>
+    <div class="card center">
+      <div class="qr"><div id="qr"></div></div>
+      <p><b>{{name}}</b><br><span class="mut">{{phone}}</span></p>
+      {{{fixedAmount}}}
+      <button class="btn sec" data-a="copyNumber">{{{copyIcon}}} Copy my number</button>
+    </div>
+    <h3>Request money</h3>
+    <form class="card" data-f="request">
+      {{{from}}}{{{amount}}}{{{note}}}
+      <button class="btn">Send request</button>
+      {{{cancelButton}}}
+    </form>
+  </template>
+  <template id="view-scan">
+    <h2>Scan QR</h2>
+    <div class="card scan">
+      <div class="scan__frame" id="scan-frame" hidden>
+        <video id="cam" playsinline muted></video><span class="scan__guide" aria-hidden="true"></span>
+      </div>
+      <p class="mut" id="scan-note">Point your camera at a {{brand}} QR code. It reads the code by itself, or you can take a picture of it.</p>
+      <button class="btn" data-a="startScan" id="scan-start">{{{scanIcon}}} Open camera</button>
+      <button class="btn sec mt" data-a="snapScan" id="scan-snap" hidden>{{{scanIcon}}} Take picture</button>
+      {{{cancelButton}}}
+    </div>
+  </template>
+  <template id="view-bills-details">
+    <h2>Pay bills</h2>{{{note}}}
+    <form class="card" data-f="billNext">
+      {{{biller}}}{{{can}}}{{{email}}}{{{amount}}}
+      <button class="btn">Next</button>
+      {{{cancelButton}}}
+    </form>
+  </template>
+  <template id="view-bills-summary">
+    <h2>Pay bills</h2>
+    <div class="card">
+      <div class="row"><span>{{biller}}</span><b>{{amount}}</b></div>
+      <p class="mut">CAN {{can}}{{email}}</p>
+    </div>
+    <form class="card" data-f="bill">
+      <h3>Billing address</h3>{{{address}}}
+      <button class="btn">Pay bill</button>
+      <button type="button" class="btn sec mt" data-a="billBack">Back</button>
+      {{{cancelButton}}}
+    </form>
+  </template>
+  <template id="ui-request-row">
+    <div class="row">
+      <div><p><b>{{from}}</b> asks for {{amount}}</p><p class="mut">{{note}}</p></div>
+      <div class="btn-row">
+        <button class="btn sm" data-a="payRequest" data-id="{{id}}">Pay</button>
+        <button class="btn sm sec" data-a="declineRequest" data-id="{{id}}">Decline</button>
+      </div>
+    </div>
+  </template>
+  <template id="ui-home-requests">
+    <div class="card home-section-box"><h3>Payment requests</h3>{{{rows}}}</div>
+  </template>
+  <template id="ui-home-activity">
+    <p class="mut">No activity yet. Use Cash In to fund your wallet.</p>
+  </template>
+  <template id="ui-activity-empty"> <p class="mut empty">No transactions yet. Use Cash In to fund your wallet.</p></template>
+  <template id="ui-activity-no-match">
+    <p class="mut empty">No transactions match your search or filters.</p>
+    <button type="button" class="btn sm sec" data-a="txClear">Clear filters</button>
+  </template>
+  <template id="ui-activity-count"><p class="mut count">Showing {{from}}–{{to}} of {{total}}</p>{{{rows}}}{{{pager}}}</template>
+  <template id="ui-activity-pager">
+    <nav class="pager" aria-label="Pages">
+      <button type="button" class="btn sm sec" data-a="txPage" data-d="-1" {{{previousDisabled}}}>Previous</button>
+      <span>Page {{page}} of {{pages}}</span>
+      <button type="button" class="btn sm sec" data-a="txPage" data-d="1" {{{nextDisabled}}}>Next</button>
+    </nav>
+  </template>
+  <template id="ui-activity-select"><label class="f"><span>{{label}}</span><select name="{{name}}">{{{options}}}</select></label></template>
+  <template id="view-activity">
+    <h2>Activity</h2>
+    <div class="card filters" data-live="activity" role="search">
+      {{{search}}}
+      <div class="filters__row">{{{type}}}{{{range}}}</div>
+    </div>
+    <div class="card" id="tx-list" aria-live="polite">{{{list}}}{{{cancelButton}}}</div>
+  </template>
+  <template id="ui-no-cards">
+    <div class="card nocards">{{{icon}}}<div><b>{{title}}</b><p class="mut">{{message}}</p></div>{{{action}}}{{{cancelButton}}}</div>
+  </template>
+  <template id="ui-card-section">
+    <section class="card-block">
+      {{{card}}}<h3>{{title}}</h3><p class="mut">{{description}}</p>
+      <div class="btn-row wrap">
+        <button class="btn sm sec" data-a="toggleCard" data-id="{{id}}">{{{eyeIcon}}} {{revealLabel}}</button>
+        <button class="btn sm sec" data-a="copyCard" data-id="{{id}}">{{{copyIcon}}} Copy number</button>
+        <button class="btn sm {{freezeClass}}" data-a="freezeCard" data-id="{{id}}">{{{freezeIcon}}} {{freezeLabel}}</button>
+      </div>
+      {{{cancelButton}}}
+    </section>
+  </template>
+  <template id="view-cards">
+    <h2>Cards</h2>{{{cards}}}{{{more}}}
+  </template>
+  <template id="ui-card-scene">
+    <div class="home-card-scene home-section-box cards-scene">{{{sections}}}</div>
+  </template>
+  <template id="view-transfer">
+    <h2>Cash In / Out</h2><div class="tabs" role="tablist">{{{tabs}}}</div>{{{panel}}}
+  </template>
+  <template id="ui-transfer-tab"><button class="{{activeClass}}" data-a="tab" data-t="{{id}}">{{label}}</button></template>
+  <template id="view-transfer-in">
+    <form class="card" data-f="cashin">
+      <h3>Cash In</h3>
+      <p class="mut">Top up your wallet from a bank account or e-wallet (simulated). The money is added right away. For GCash, use the 11-digit mobile number.</p>
+      {{{accountFields}}}{{{amountField}}}<button class="btn">Review cash in</button>{{{cancelButton}}}
+    </form>
+  </template>
+  <template id="view-transfer-out">
+    <form class="card" data-f="cashout">
+      <h3>Cash Out</h3>
+      <p class="mut">Withdraw money from your wallet to a bank account or e-wallet (simulated).</p>
+      {{{balanceNote}}}{{{accountFields}}}{{{amountField}}}<button class="btn">Review cash out</button>{{{cancelButton}}}
+    </form>
+  </template>
+  <template id="ui-transfer-balance">
+    <p class="mut">Wallet balance: <b>{{balance}}</b> · Daily spending limit: {{limit}}</p>
+  </template>
+  <template id="view-transfer-intl">
+    <form class="card" data-f="intl" data-live="intl">
+      <p class="mut">Receive from abroad. Rates are indicative and a 1% fee applies (min ₱50, max ₱1,500).</p>
+      {{{currency}}}{{{amount}}}{{{sender}}}<p id="prev" class="mut">Enter an amount to preview.</p>
+      <button class="btn">Receive transfer</button>{{{cancelButton}}}
+    </form>
+  </template>
+  <template id="view-transfer-bank">
+    {{{linkForm}}}{{{linkedAccounts}}}
+  </template>
+  <template id="ui-transfer-link">
+    <form class="card" data-f="link"><h3>Link a partner bank</h3>{{{accountFields}}}<button class="btn">Link account</button>{{{cancelButton}}}</form>
+  </template>
+  <template id="ui-transfer-linked">
+    <form class="card" data-f="move" data-id="{{id}}">
+      <div class="row"><div><b>{{bank}}</b><p class="mut">****{{lastFour}} · {{holder}}</p></div><b>{{balance}}</b></div>
+      {{{amountField}}}
+      <div class="btn-row"><button class="btn" name="dir" value="in">Bank → Wallet</button><button class="btn sec" name="dir" value="out">Wallet → Bank</button></div>
+      <button type="button" class="btn sm bad mt" data-a="unlink" data-id="{{id}}">Unlink</button>
+    </form>
+  </template>
+  <template id="ui-receipt-row"><div><dt>{{label}}</dt><dd>{{value}}</dd></div></template>
+  <template id="ui-receipt">
+    <article class="receipt" aria-label="{{heading}}">
+      <header class="receipt__head"><span class="receipt__logo" aria-hidden="true">V</span>{{brand}}</header>
+      <div class="receipt__status">
+        <span class="receipt__check" aria-hidden="true">✓</span><p>{{heading}}</p>
+        <strong class="receipt__amount">{{amount}}</strong><span class="receipt__when">{{when}}</span>
+      </div>
+      <dl class="receipt__rows">{{{rows}}}</dl>
+      <dl class="receipt__rows receipt__totals">
+        <div><dt>Amount</dt><dd>{{amount}}</dd></div>
+        <div><dt>Fee</dt><dd>{{fee}}</dd></div>
+        <div class="is-total"><dt>{{totalLabel}}</dt><dd>{{repaymentTotal}}</dd></div>
+        {{{balanceRow}}}
+      </dl>
+      <p class="receipt__ref">Reference No. <b>{{refNo}}</b></p>
+      <div class="receipt__actions"><button class="btn sm sec" data-a="copyReceipt" data-id="{{id}}">Copy details</button></div>
+    </article>
+  </template>
+  <template id="view-account">
+    <h2>My Account</h2>
+    <div class="card profile">
+      <div class="avatar">{{initials}}</div>
+      <div><b>{{name}}</b><p class="mut">Account no. {{phone}} · Member since {{since}}</p>
+        {{{tier}}}<span class="badge badge--{{level}}">{{verificationTitle}}</span>
+      </div>
+    </div>
+    {{{verification}}}{{{profile}}}{{{security}}}{{{fingerprint}}}{{{limit}}}
+    {{{loans}}}
+    <div class="card"><h3>Linked accounts</h3>
+      <div class="row"><span>Cards</span><button class="btn sm sec" data-a="go" data-v="cards">{{cardCount}} {{cardLabel}}</button></div>
+      <div class="row"><span>Partner banks</span><button class="btn sm sec" data-a="openBanks">{{bankCount}} linked</button></div>
+    </div>
+    <div class="card"><h3>Session</h3>
+      <button class="btn sec" data-a="logout">Log out</button>
+      <button class="btn bad mt" data-a="erase">Erase data on this device</button>
+    </div>
+  </template>
+  <template id="ui-account-verify">
+    <div class="card"><h3>Verification</h3><p><span class="badge badge--{{level}}">{{title}}</span></p>
+      <p class="mut">{{message}}</p>{{{action}}}
+    </div>
+  </template>
+  <template id="ui-account-profile">
+    <form class="card" data-f="profile"><h3>Personal information</h3>
+      {{{fields}}}<button class="btn">Save changes</button>{{{cancelButton}}}
+    </form>
+  </template>
+  <template id="ui-account-security">
+    <form class="card" data-f="security"><h3>Security</h3>
+      {{{newPin}}}{{{confirmPin}}}{{{idle}}}
+      <p class="mut">Leave the MPIN fields empty to change only auto log-out. Your MPIN is only asked when you log in.</p>
+      <button class="btn">Save security settings</button>
+    </form>
+  </template>
+  <template id="ui-account-fingerprint">
+    <div class="card"><h3>Fingerprint login</h3>
+      <div class="row"><span class="mut">{{message}}</span>
+        <button class="btn sm {{buttonClass}}" data-a="toggleFingerprint">{{buttonLabel}}</button>
+      </div>
+    </div>
+  </template>
+  <template id="ui-account-limit">
+    <form class="card" data-f="limit"><h3>Daily limit</h3>
+      <p class="mut">Spent today {{spent}} · {{left}} left</p>
+      {{{field}}}<button class="btn">Update limit</button>
+    </form>
+  </template>
+  <template id="ui-account-loans">
+    <div class="card"><h3>Vipara Pay Later</h3>
+      <p class="mut">Demo credit balance. A 3% service fee is added to each Pay Later load.</p>
+      {{{rows}}}
+    </div>
+  </template>
+  <template id="ui-account-loan-row">
+    <div class="row"><span>{{principal}} principal + {{fee}} fee</span><b>{{balance}}</b></div>
+  </template>
+  <template id="view-load">
+    <section class="load-page">
+      <div class="load-heading"><span class="load-phone-icon">{{{phoneIcon}}}<b>₱</b><i>↗</i></span>
+        <div><h2>Buy Mobile Load</h2><p class="mut">Choose a service and send load in a few simple steps.</p></div>
+      </div>
+      <div class="tabs load-tabs">{{{tabs}}}</div>
+      <form class="card" data-f="loadNext">
+        {{{categoryFields}}}<button class="btn">Review Load</button>
+        <p class="load-disclaimer">Demo only. No real telecom load or promo is purchased. Promo cards are sample offers, not live carrier listings.</p>
+        {{{cancelButton}}}
+      </form>
+    </section>
+  </template>
+  <template id="ui-load-tab"><button type="button" class="{{activeClass}}" data-a="loadCategory" data-v="{{category}}">{{category}}</button></template>
+  <template id="ui-load-mobile">
+    <label class="f"><span>Select Telco</span><select name="telco" data-live="loadTelco">{{{telcos}}}</select></label>
+    <label class="f"><span>Mobile number</span><input name="number" inputmode="tel" autocomplete="tel" placeholder="09XX XXX XXXX" maxlength="13" value="{{number}}" required>
+      <small class="mut">Format validation only. Vipara cannot confirm whether this SIM exists or is active.</small>
+    </label>
+    <h3>Choose load type</h3><div class="load-type-options">{{{loadTypes}}}</div>
+    {{{offerChoices}}}
+  </template>
+  <template id="ui-load-type"><button type="button" class="{{activeClass}}" data-a="loadType" data-v="{{type}}">{{label}}</button></template>
+  <template id="ui-load-regular"><h3>Enter Desired Amount</h3><div class="load-amounts">{{{amounts}}}</div></template>
+  <template id="ui-load-promo">
+    <h3 class="load-promo-title">{{telco}} promos</h3>
+    <p class="mut load-promo-intro">Choose a promo to see its price, benefits and validity.</p>
+    <div class="load-promos">{{{offers}}}</div>
+    <p class="load-promo-disclaimer">Demo catalog only. Offer names and prices are examples, not live carrier inventory.</p>
+  </template>
+  <template id="ui-load-amount">
+    <label><input type="radio" name="amount" value="{{amount}}" {{{checked}}}><span>{{label}}</span></label>
+  </template>
+  <template id="ui-load-original-price"> <del>{{price}}</del></template>
+  <template id="ui-load-promo-offer">
+    <label class="load-promo-card">
+      <input type="radio" name="promo" value="{{id}}" {{{checked}}} required>
+      <span class="load-promo-card__art load-promo-card__art--{{telco}}">
+        <small>{{discount}}</small><b>{{artTitle}}</b><span>{{benefit}}</span><i>{{validityUpper}}</i>
+      </span>
+      <span class="load-promo-card__main">
+        <span class="load-promo-card__top"><b>{{name}}</b><small>{{tag}}</small></span>
+        <span class="load-promo-card__benefit">{{benefit}}</span>
+        <span class="load-promo-card__validity">Validity: {{validity}} · Demo offer</span>
+        <span class="load-promo-card__price">{{price}}{{{originalPrice}}}</span>
+      </span>
+    </label>
+  </template>
+  <template id="ui-load-other">
+    <label class="f"><span>{{providerLabel}}</span><select name="telco">{{{providers}}}</select></label>
+    <label class="f"><span>{{numberLabel}}</span><input name="number" required minlength="6" maxlength="24" placeholder="Enter account number"></label>
+    <h3>Enter Desired Amount</h3><div class="load-amounts">{{{amounts}}}</div>
+    <p class="mut">Available demo products vary by provider.</p>
+  </template>
+  <template id="page-home">
+    {{{brand}}}
+    <div class="home-layout">
+      <div class="home-content">
+        <div class="home-card-scene home-section-box">
+          {{{cardStack}}}
+          <section class="home-balance-actions">
+            <div class="hero">
+              <small>Available balance</small>
+              <div class="big">{{balance}}</div>
+              <small>{{phone}} · <button class="link-btn" data-a="toggleBalance">{{{balanceIcon}}} {{balanceToggle}}</button></small>
+            </div>
+            <div class="quick">{{{tiles}}}</div>
+          </section>
+        </div>
+        {{{verificationBanner}}}
+        {{{requests}}}
+        <div class="card home-section-box home-activity">
+          <div class="row"><h3>Recent activity</h3><button class="link-btn" data-a="go" data-v="activity">See all</button></div>
+          {{{activity}}}
+        </div>
+      </div>
+      <aside class="home-promo-panel home-section-box">{{{promo}}}{{{gallery}}}</aside>
+    </div>
+  </template>
+
+  <template id="ui-auth-mark"><span class="auth__mark" aria-hidden="true">V</span></template>
+  <template id="page-login">
+    <section class="auth">
+      <span class="auth__mark" aria-hidden="true">V</span>
+      <h1 class="auth__title">Welcome to {{brand}}</h1>
+      <p class="mut">Enter your mobile number to continue.</p>
+      <form class="card" data-f="entry">
+        {{{phoneField}}}
+        <button class="btn">Continue</button>
+      </form>
+      <div class="auth__help"><button class="link-btn" data-a="help">Help Center</button></div>
+    </section>
+  </template>
+  <template id="ui-auth-entry">
+    <section class="auth">{{{mark}}}<h1 class="auth__title">Welcome to {{brand}}</h1>
+      <p class="mut">Enter your mobile number to continue.</p>
+      <form class="card" data-f="entry">{{{phoneField}}}<button class="btn">Continue</button></form>
+      <div class="auth__help"><button class="link-btn" data-a="help">Help Center</button></div>
+    </section>
+  </template>
+  <template id="ui-auth-signup-option">
+    <label class="kyc__id"><input type="radio" name="method" value="{{value}}" {{{checked}}} data-live="method">
+      <span><b>{{title}}</b><small>{{note}}</small></span>
+    </label>
+  </template>
+  <template id="ui-auth-signup">
+    <section class="auth">{{{mark}}}<h1 class="auth__title">Create your account</h1>
+      <p class="mut">This number isn’t registered yet. Enter your details and choose how to get your code.</p>
+      <form class="card" data-f="signupStart">
+        {{{phoneField}}}<h3>Send my code by</h3>{{{methods}}}
+        <div id="signup-gmail" {{{gmailHidden}}}>{{{gmailField}}}</div>
+        <button class="btn">Send code</button><button type="button" class="link-btn mt" data-a="cancelLogin">Back</button>
+      </form>
+    </section>
+  </template>
+  <template id="ui-auth-otp-box"><input class="otp__box" inputmode="numeric" autocomplete="{{autocomplete}}" aria-label="Digit {{number}} of {{length}}" {{{autofocus}}}></template>
+  <template id="ui-auth-otp">
+    <section class="auth">{{{mark}}}<h1 class="auth__title">Enter your code</h1>
+      <p class="mut">{{intro}} We sent a {{length}}-digit {{channelName}} code to <b>{{destination}}</b>.</p>
+      <div class="sms" role="note" aria-label="Demo {{messageName}}">
+        <div class="sms__head">{{{messageIcon}}}<span>{{messageName}} · now</span></div>
+        <p><b>VIPARA</b>: Your {{codeLabel}} code is <strong class="sms__code">{{firstHalf}} {{secondHalf}}</strong>.
+          It expires in {{expiry}} minutes. Never share it with anyone.</p>
+        <small>Demo mode: no real {{channelName}} is sent. Type the code above to continue.</small>
+      </div>
+      <form class="card" data-f="otp" autocomplete="off">
+        <div class="otp" data-live="otp" role="group" aria-label="One-time code">{{{boxes}}}</div>
+        <button class="btn">Verify</button>
+        <button type="button" class="btn sec mt" id="resend-btn" data-a="resend" {{{resendDisabled}}}>{{resendLabel}}</button>
+        <button type="button" class="link-btn mt" data-a="cancelLogin">Cancel</button>
+      </form>
+    </section>
+  </template>
+  <template id="ui-auth-profile">
+    <section class="auth">{{{mark}}}<h1 class="auth__title">Tell us about you</h1>
+      <p class="mut">Add your details to finish creating your account. You can edit them later in My Account.</p>
+      <form class="card" data-f="signupProfile"><h3>Personal information</h3>
+        {{{fields}}}<button class="btn">Continue</button>
+        <button type="button" class="link-btn mt" data-a="cancelLogin">Cancel</button>
+      </form>
+    </section>
+  </template>
+  <template id="ui-auth-create">
+    <section class="auth">{{{mark}}}<h1 class="auth__title">Create your MPIN</h1>
+      <p class="mut">Choose a {{length}}-digit MPIN. You’ll use it to log in.</p>
+      <form class="card" data-f="createMpin" autocomplete="off">{{{newPin}}}{{{confirmPin}}}
+        <button class="btn">Save MPIN and log in</button>
+      </form>
+    </section>
+  </template>
+  <template id="ui-auth-choices">
+    <p class="auth-box__title">Log in with</p>
+    <div class="auth-box__choices">
+      <button class="auth-choice" data-a="chooseMpin">{{{keypadIcon}}}<span>MPIN</span></button>
+      <button class="auth-choice" data-a="chooseFingerprint">{{{fingerprintIcon}}}<span>Fingerprint</span></button>
+    </div>
+  </template>
+  <template id="ui-auth-mpin-dot"><span class="mpin__dot{{class}}"></span></template>
+  <template id="ui-auth-key">
+    <button type="button" data-a="mpinKey" data-k="{{key}}">{{key}}</button>
+  </template>
+  <template id="ui-auth-mpin">
+    <p class="auth-box__title">Enter your MPIN</p>
+    <div class="mpin__dots" role="img" aria-label="MPIN, {{filled}} of {{length}} digits entered">{{{dots}}}</div>
+    <p class="mpin__error" id="mpin-error" role="alert"></p>
+    <div class="keypad">{{{keys}}}<span></span>{{{zeroKey}}}
+      <button type="button" data-a="mpinKey" data-k="del" aria-label="Delete">{{{deleteIcon}}}</button>
+    </div>
+    <button class="link-btn" data-a="backToChoices">Back</button>
+  </template>
+  <template id="ui-auth-fingerprint">
+    <p class="auth-box__title">Fingerprint</p>
+    <div class="fp"><button class="fp__sensor" data-a="scanFingerprint" aria-label="Scan fingerprint">{{{fingerprintIcon}}}</button>
+      <p id="fp-status" role="status">Touch the sensor to log in.</p>{{{demoNote}}}
+    </div><button class="link-btn" data-a="backToChoices">Back</button>
+  </template>
+  <template id="ui-auth-locked">
+    <div class="locked">{{{lockIcon}}}<p class="auth-box__title">Your account is locked</p>
+      <p>Verify your number with a one-time code to unlock it.</p><button class="btn" data-a="unlockAccount">Unlock account</button>
+    </div>
+  </template>
+  <template id="ui-auth-login">
+    <section class="auth">{{{mark}}}<h1 class="auth__title">Welcome to {{brand}}</h1>
+      <button class="auth__phone" data-a="changeNumber" aria-label="Mobile number {{phone}}. Tap to use a different number.">
+        {{{phoneIcon}}}<span>{{phone}}</span>
+      </button>
+      <div class="auth-box">{{{panel}}}</div>
+      {{{lockAction}}}
+      <div class="auth__help"><button class="link-btn" data-a="help">Help Center</button>
+        <button class="link-btn" data-a="forgotMpin">Forgot MPIN?</button>
+      </div>
+    </section>
+  </template>
+  <template id="ui-auth-lock-action"><div class="auth__lock"><button class="link-btn" data-a="lockAccount">Lock my Account</button></div></template>
+  <template id="ui-help-center">
+    <h3>Help Center</h3>
+    <details open><summary>How do I log in?</summary><p>Choose MPIN or Fingerprint. First time here? Verify your number with a one-time code and create an MPIN.</p></details>
+    <details><summary>I forgot my MPIN</summary><p>Tap “Forgot MPIN?”, verify your number with a one-time code, then create a new MPIN.</p></details>
+    <details><summary>How do I turn on fingerprint login?</summary><p>Log in with your MPIN, open My Account and turn on Fingerprint login. Fingerprint works on mobile phones only; on a computer, use your MPIN.</p></details>
+    <details><summary>What does Lock my Account do?</summary><p>It stops all logins until you unlock the account with a one-time code.</p></details>
+    <p class="mut">Demo app: there is no real support line.</p>
+  </template>
+  <template id="ui-fingerprint-notice">
+    <h3>Use your mobile phone</h3>
+    <p>Fingerprint login works on mobile phones only. Open {{brand}} on your phone to use your fingerprint, or continue with your MPIN on this device.</p>
+    {{{mpinButton}}}
+  </template>
+  <template id="ui-kyc-head">
+    <header class="kyc__head"><button class="link-btn" data-a="kycExit">{{{closeIcon}}} Close</button>
+      <span class="kyc__step">Step {{step}} of 3</span>
+    </header><div class="kyc__bar" data-step="{{step}}"><i></i></div>
+  </template>
+  <template id="ui-kyc-phone">
+    <h1>Confirm your number</h1>
+    <p class="mut">Before we verify you, enter the code we sent to <b>{{phone}}</b>.</p>
+    <div class="sms" role="note" aria-label="Demo text message">
+      <div class="sms__head">{{{messageIcon}}}<span>Messages · now</span></div>
+      <p><b>VIPARA</b>: Your verification code is <strong class="sms__code">{{firstHalf}} {{secondHalf}}</strong>.
+        It expires in {{expiry}} minutes. Never share it with anyone.</p>
+      <small>Demo mode: no real SMS is sent. Type the code above to continue.</small>
+    </div>
+    <form class="card" data-f="kycOtp" autocomplete="off">
+      <div class="otp" data-live="otp" role="group" aria-label="Verification code">{{{boxes}}}</div>
+      <button class="btn">Confirm</button><button type="button" class="btn sec mt" data-a="kycResend">Resend code</button>
+    </form>
+  </template>
+  <template id="ui-kyc-face">
+    <h1>Face check</h1><p class="mut">{{intro}}</p>
+    <div class="kyc__ring" id="kyc-ring" data-color="green"><div class="kyc__cam">{{{camera}}}</div></div>
+    <p class="kyc__instr" id="kyc-instr" role="status" aria-live="polite">{{instruction}}</p>
+    {{{progress}}}<ul class="kyc__legend">{{{legend}}}</ul>
+    {{{error}}}{{{lightButton}}}{{{startButton}}}
+  </template>
+  <template id="ui-kyc-dot"><i class="kyc__dot kyc__dot--{{color}}"></i></template>
+  <template id="ui-kyc-legend-item"><li>{{{dot}}} {{label}}</li></template>
+  <template id="ui-kyc-progress">
+    <div class="kyc__prog"><i id="kyc-prog"></i></div><p class="kyc__count mut">Step <span id="kyc-count">1 of 4</span></p>
+  </template>
+  <template id="ui-kyc-start-face"><button class="btn" data-a="kycStartFace">{{label}}</button></template>
+  <template id="ui-kyc-light"><button class="btn sec" data-a="kycLight" id="kyc-light">{{label}}</button></template>
+  <template id="ui-kyc-error"><p class="kyc__error" role="alert">{{message}}</p></template>
+  <template id="ui-kyc-id-option">
+    <label class="kyc__id"><input type="radio" name="idType" value="{{id}}" required>
+      <span><b>{{label}}</b><small>{{note}}</small></span>
+    </label>
+  </template>
+  <template id="ui-kyc-id">
+    <h1>Valid ID</h1><p class="mut">{{intro}}</p>
+    <form class="card" data-f="kycId"><h3>Choose your ID</h3>{{{ids}}}
+      {{{number}}}{{{name}}}{{{birth}}}
+      <label class="f"><span>Photo of the front of your ID</span><input type="file" name="photo" accept="image/*" capture="environment" required></label>
+      <p class="mut">Demo: your ID photo isn’t uploaded or saved. We compare the name, birth date and age with your account.</p>
+      <button class="btn">Submit for review</button>
+    </form>
+  </template>
+  <template id="ui-kyc-review">
+    <div class="kyc__center"><div class="kyc__spin" aria-hidden="true"></div>
+      <h1>Reviewing your ID</h1><p class="mut">{{idLabel}} · usually 5 to 10 minutes. You can close this window; we’ll tell you when it’s done.</p>
+      <p class="kyc__time"><span id="kyc-countdown">–:––</span></p>
+      <button class="btn" data-a="kycExit">Back to home</button><button class="link-btn" data-a="kycSkip">Demo: skip the wait</button>
+    </div>
+  </template>
+  <template id="ui-kyc-failed">
+    <div class="kyc__center"><span class="kyc__bad">{{{alertIcon}}}</span>
+      <h1>We couldn’t verify you</h1>
+      <p class="mut">Your ID, face and age didn’t match. Check that the name and birth date match your ID and your account.</p>
+      {{{ageNote}}}{{{attempts}}}{{{buttons}}}
+    </div>
+  </template>
+  <template id="ui-kyc-age-note"><p class="mut">{{label}} is only valid if you are {{age}} years old or above.</p></template>
+  <template id="ui-kyc-attempts"><p><b>Attempts left: {{left}} of {{maximum}}</b></p></template>
+  <template id="ui-kyc-failed-locked">
+    <p><b>You used all {{maximum}} attempts.</b><br>Come back in {{wait}} (24 hours) to apply again.</p>
+    <button class="btn" data-a="kycExit">Back to home</button>
+  </template>
+  <template id="ui-kyc-failed-retry">
+    <button class="btn" data-a="kycRetry">Try again</button>
+    <button class="btn sec" data-a="kycExit">Back to home</button>
+  </template>
+  <template id="ui-kyc-done">
+    <div class="kyc__center"><span class="kyc__good">{{{shieldIcon}}}</span><h1>{{title}}</h1>
+      <p class="mut">{{message}}</p><button class="btn" data-a="kycExit">Back to home</button>{{{verifyAgain}}}
+    </div>
+  </template>
+  <template id="ui-kyc-verify-again"><button class="btn sec" data-a="startVerify">Verify with another ID</button></template>
+  <template id="ui-kyc-video"><video id="kyc-video" autoplay playsinline muted></video></template>
+  <template id="ui-inline-note"><p class="{{className}}">{{message}}</p></template>
+  <template id="ui-demo-note"><small>{{message}}</small></template>
+  <template id="ui-action-button"><button type="button" class="{{className}}" data-a="{{action}}">{{label}}</button></template>
+  <template id="ui-account-tier"><span class="badge">{{tier}} tier</span></template>
+  <template id="ui-fingerprint-mpin"><button class="btn" data-a="useMpin">Use MPIN instead</button></template>
+  <template id="ui-profile-locked-note"><p class="mut">Name and birth date are locked because your account is verified.</p></template>
+  <template id="ui-bank-chip"><span class="chip"></span></template>
+  <template id="ui-bank-frozen"><div class="bank-card__frozen">{{{icon}}} Frozen</div></template>
+  <template id="view-verify">
+    <section class="kyc{{lightClass}}">{{{header}}}{{{body}}}</section>
+  </template>
+  <template id="ui-verify-banner">
+    <aside class="card verify-banner">{{{shieldIcon}}}<p>{{message}}</p>
+      <button class="btn sm" data-a="startVerify">{{action}}</button>
+    </aside>
+  </template>
+  <template id="ui-home-card-stack">
+    <div class="card-stack{{singleClass}}"{{{interaction}}} aria-label="{{hint}}">{{{cards}}}</div>
+    <p class="stack-hint mut">{{hint}}</p>
+    <div class="stack-actions"><button class="btn sm sec" data-a="go" data-v="cards">{{{eyeIcon}}} Show details</button></div>
+  </template>
+  <template id="ui-home-brand">
+    <section class="home-brand-heading home-section-box">
+      <span class="greeting">Hello, <b>{{firstName}}</b></span>
+      <div class="home-heading-line"><div class="vipara-orbit"><span class="vipara-mark">V</span></div>
+        <div class="home-heading-copy"><h1>Vipara</h1><p>Your money, moving with you.</p></div>
+      </div>
+    </section>
+  </template>
+  <template id="ui-home-tile"><button data-a="{{action}}" {{{target}}}>{{{icon}}}<span>{{label}}</span></button></template>
+  <template id="ui-home-promo">
+    <button class="promo-ad" data-a="go" data-v="load" aria-label="Open Vipara Load Center">
+      <span class="promo-kicker">VIPARA EXCLUSIVE</span><b>Load up.<br>Stay connected.</b>
+      <span>Explore mobile promos and load options</span><i>Explore Load Center →</i><small>Offers shown are demo examples</small>
+    </button>
+  </template>
+  <template id="ui-home-load-gallery">
+    <div class="home-load-ad-gallery" aria-label="Vipara load advertisements">
+      <button class="home-load-ad" data-a="go" data-v="load" aria-label="Open regular load">
+        <img src="Photos&Videos/vipara_load_ad_boy.png" alt="Boy holding a phone with a regular load confirmation and supported networks">
+        <span><b>Regular Load</b><small>Choose an amount and top up</small></span>
+      </button>
+      <button class="home-load-ad" data-a="go" data-v="load" aria-label="Browse promo load offers">
+        <img src="Photos&Videos/vipara_load_ad_girl.png" alt="Girl holding a phone with a promo load confirmation and supported networks">
+        <span><b>Promo Load</b><small>Browse bundles and choose an offer</small></span>
+      </button>
+    </div>
+  </template>
+  <template id="view-home">
+    {{{brand}}}
+    <div class="home-layout"><div class="home-content">
+      <div class="home-card-scene home-section-box">
+        {{{cardStack}}}
+        <section class="home-balance-actions">
+          <div class="hero"><small>Available balance</small><div class="big">{{balance}}</div>
+            <small>{{phone}} · <button class="link-btn" data-a="toggleBalance">{{{balanceIcon}}} {{balanceToggle}}</button></small>
+          </div><div class="quick">{{{tiles}}}</div>
+        </section>
+      </div>
+      {{{verificationBanner}}}
+      {{{requests}}}
+      <div class="card home-section-box home-activity">
+        <div class="row"><h3>Recent activity</h3><button class="link-btn" data-a="go" data-v="activity">See all</button></div>
+        {{{activity}}}
+      </div>
+    </div><aside class="home-promo-panel home-section-box">{{{promo}}}{{{gallery}}}</aside></div>
+  </template>
+
+  <!-- Order matters: config → core → ui → registry → features → views → controllers → app -->
+  <script defer src="js/config.js?v=20261208-3"></script>
+  <script defer src="js/data/places.js"></script>
+
+  <script defer src="js/core/random.js"></script>
+  <script defer src="js/core/device.js"></script>
+  <script defer src="js/core/format.js"></script>
+  <script defer src="js/core/validate.js"></script>
+  <script defer src="js/core/fx.js"></script>
+  <script defer src="js/core/history.js"></script>
+  <script defer src="js/core/state.js?v=20261209-1"></script>
+  <script defer src="js/core/dom.js"></script>
+  <script defer src="js/core/cards.js"></script>
+  <script defer src="js/core/store.js"></script>
+  <script defer src="js/core/ledger.js"></script>
+
+  <script defer src="js/ui/icons.js"></script>
+  <script defer src="js/ui/templates.js?v=20261209-single-index-1"></script>
+  <script defer src="js/ui/components.js?v=20261209-primary-cancel-1"></script>
+  <script defer src="js/ui/receipt.js?v=20261208"></script>
+  <script defer src="js/core/security.js"></script>
+
+  <script defer src="js/app/registry.js"></script>
+
+  <script defer src="js/features/auth.js"></script>
+  <script defer src="js/features/mpin.js"></script>
+  <script defer src="js/features/biometric.js"></script>
+  <script defer src="js/features/qr.js?v=20261209-1"></script>
+  <script defer src="js/features/verify.js?v=20261209-1"></script>
+  <script defer src="js/features/transaction-otp.js?v=20261209-1"></script>
+  <script defer src="js/views/login.js"></script>
+  <script defer src="js/views/home.js?v=20261209-9"></script>
+  <script defer src="js/views/send.js?v=20261209-primary-cancel-1"></script>
+  <script defer src="js/views/receive.js?v=20261209-primary-cancel-1"></script>
+  <script defer src="js/views/scan.js?v=20261209-primary-cancel-1"></script>
+  <script defer src="js/views/bills.js?v=20261209-primary-cancel-1"></script>
+  <script defer src="js/views/load.js?v=20261209-primary-cancel-1"></script>
+  <script defer src="js/views/transfer.js?v=20261209-primary-cancel-1"></script>
+  <script defer src="js/views/cards.js?v=20261209-primary-cancel-1"></script>
+  <script defer src="js/views/activity.js?v=20261209-primary-cancel-1"></script>
+  <script defer src="js/views/account.js?v=20261209-primary-cancel-1"></script>
+  <script defer src="js/views/verify.js"></script>
+
+  <script defer src="js/controllers/auth.js"></script>
+  <script defer src="js/controllers/payments.js?v=20261209-1"></script>
+  <script defer src="js/controllers/load.js?v=20261209-1"></script>
+  <script defer src="js/controllers/address.js"></script>
+  <script defer src="js/controllers/receipt.js"></script>
+  <script defer src="js/controllers/activity.js"></script>
+  <script defer src="js/controllers/transfer.js?v=20261209-1"></script>
+  <script defer src="js/controllers/cards.js"></script>
+  <script defer src="js/controllers/account.js"></script>
+  <script defer src="js/controllers/verify.js"></script>
+
+  <script defer src="js/app/router.js?v=20261209-primary-cancel-1"></script>
+  <script defer src="js/app/session.js"></script>
+  <script defer src="js/app/actions.js?v=20261208-12"></script>
+  <script defer src="js/app/events.js"></script>
+  <script defer src="js/app/main.js?v=20261209-single-index-1"></script>
+</body>
+</html>

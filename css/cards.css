@@ -1,0 +1,180 @@
+/* Digital bank cards (ISO ID-1 proportions, 85.6 × 54 mm ≈ 1.586). */
+.card-block { margin-bottom: 1.6rem; }
+.card-block h3 { margin-top: 0.2rem; }
+
+.bank-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 400px;
+  aspect-ratio: 1.586;
+  margin-bottom: 1rem;
+  padding: 1.1rem 1.25rem;
+  overflow: hidden;
+  color: #fff;
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  font-family: var(--font-display);
+  transition: filter 0.3s;
+}
+
+/* Soft highlights that give the card depth. */
+.bank-card::before,
+.bank-card::after { content: ""; position: absolute; z-index: -1; aspect-ratio: 1; border-radius: 50%; }
+.bank-card::before { width: 70%; right: -25%; top: -35%; background: radial-gradient(circle, rgba(255, 255, 255, 0.2), transparent 65%); }
+.bank-card::after { width: 65%; left: -20%; bottom: -45%; background: radial-gradient(circle, rgba(225, 29, 72, 0.5), transparent 65%); }
+
+.bank-card--physical { background: linear-gradient(135deg, #050307 0%, #2a0f4d 55%, #6b1230 100%); border: 1px solid rgba(255, 255, 255, 0.08); }
+.bank-card--virtual { background: linear-gradient(135deg, #3b0f7a 0%, #7e22ce 50%, #e11d48 130%); }
+
+.bank-card__top { display: flex; justify-content: space-between; align-items: center; }
+.bank-card__brand { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.04em; }
+.bank-card__tag {
+  padding: 0.1rem 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 99px;
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.bank-card__chipline { display: flex; align-items: center; gap: 0.7rem; min-height: 34px; }
+.bank-card__chipline .icon { width: 1.5rem; height: 1.5rem; opacity: 0.85; }
+
+.chip {
+  position: relative;
+  width: 44px;
+  height: 34px;
+  background: linear-gradient(135deg, #e9e3d0, #b9a46a 55%, #efe4b8);
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3);
+}
+.chip::before,
+.chip::after { content: ""; position: absolute; border: 0 solid rgba(0, 0, 0, 0.3); }
+.chip::before { inset: 10px 0; border-width: 1px 0; }
+.chip::after { inset: 0 15px; border-width: 0 1px; }
+
+.bank-card__number {
+  font-size: clamp(1rem, 5.4vw, 1.4rem);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  white-space: nowrap;
+}
+
+.bank-card__bottom { display: flex; align-items: flex-end; gap: 1.1rem; }
+.bank-card__bottom > div { min-width: 0; }
+.bank-card__bottom small { display: block; font-size: 0.55rem; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.7; }
+.bank-card__bottom b { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.04em; white-space: nowrap; }
+.bank-card__holder { flex: 1; }
+.bank-card__holder b { display: block; overflow: hidden; text-overflow: ellipsis; }
+.bank-card__network { margin-left: auto; font: italic 800 1.35rem var(--font-display); letter-spacing: 0.02em; }
+
+.bank-card.is-frozen { filter: grayscale(1) brightness(0.75); }
+.bank-card__frozen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background: rgba(0, 0, 0, 0.45);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.home-section-box,
+.section-screen main > .card,
+.section-screen .load-page > .card {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(20, 10, 34, 0.58), rgba(8, 5, 18, 0.42));
+  box-shadow: inset 0 0 36px rgba(192, 132, 252, 0.08), 0 14px 40px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+}
+
+.account-screen main > .card {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 24px;
+  background: rgba(15, 9, 28, 0.48);
+  box-shadow: inset 0 0 36px rgba(192, 132, 252, 0.08), 0 14px 40px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+}
+
+/* ---------- Home: stacked cards (physical in front, virtual behind; tap to swap) ---------- */
+.home-card-scene {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  min-height: clamp(460px, 70vh, 600px);
+  margin-bottom: 1rem;
+  padding: 24px 16px 16px;
+}
+
+.card-stack {
+  display: grid;
+  max-width: 400px;
+  margin: 0 auto 0.5rem;
+  padding-top: 30px;          /* room for the back card peeking out above */
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 20px;
+}
+.card-stack:focus-visible { outline: 2px solid var(--pri); outline-offset: 4px; }
+.card-stack .bank-card {
+  grid-area: 1 / 1;
+  margin: 0;
+  transform-origin: 50% 0;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.45s, filter 0.3s, z-index 0s 0.2s;
+}
+.card-stack .bank-card.is-front { z-index: 2; }
+.card-stack .bank-card:not(.is-front) { z-index: 1; opacity: 0.85; transform: translateY(-30px) scale(0.92); }
+.stack-hint { margin: 0 0 1rem; text-align: center; font-size: 0.8rem; }
+
+.stack-actions { display: flex; justify-content: center; margin-bottom: 1rem; }
+.card-stack:active .bank-card.is-front { transform: scale(0.98); }
+
+/* On click, the front card slides behind the stack while the back card slides forward. */
+.card-stack { overflow-x: clip; }
+.card-stack .bank-card.anim-back { animation: card-to-back 4s cubic-bezier(0.22, 0.72, 0.24, 1); }
+.card-stack .bank-card.anim-front { animation: card-to-front 4s cubic-bezier(0.22, 0.72, 0.24, 1); }
+@keyframes card-to-back {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; z-index: 3; }
+  48% { z-index: 3; }
+  50% { transform: translate(0, 62%) scale(0.97); opacity: 1; z-index: 3; }
+  51% { transform: translate(0, 62%) scale(0.97); opacity: 0; z-index: 1; }
+  53% { transform: translate(0, -30px) scale(0.92); opacity: 0.85; z-index: 1; }
+  100% { transform: translate(0, -30px) scale(0.92); opacity: 0.85; z-index: 1; }
+}
+@keyframes card-to-front {
+  0% { transform: translate(0, -30px) scale(0.92); opacity: 0.85; z-index: 1; }
+  48% { z-index: 1; }
+  50% { transform: translate(0, -30px) scale(0.92); opacity: 0.85; z-index: 1; }
+  52% { transform: translate(0, -44px) scale(0.95); opacity: 1; z-index: 3; }
+  58% { transform: translate(0, 0) scale(1); opacity: 1; z-index: 3; }
+  100% { transform: translate(0, 0) scale(1); opacity: 1; z-index: 3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-stack .bank-card { transition: none; }
+}
+
+/* One card only (Semi-verified): nothing to swap. */
+.card-stack.is-single { cursor: default; }
+.card-stack.is-single:active .bank-card.is-front { transform: none; }
+
+/* Account without cards yet. */
+.nocards { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
+.nocards > .cancel { flex: 1 0 100%; }
+.nocards > .icon { width: 2rem; height: 2rem; color: var(--pri); }
+.nocards > div { flex: 1; min-width: 0; }
+.nocards p { margin: 0.15rem 0 0; }

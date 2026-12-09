@@ -1,0 +1,40 @@
+/* Design tokens: one theme, purple with black and red accents. */
+:root {
+  --font-display: Sora, Manrope, system-ui, sans-serif;
+  --font-body: Manrope, system-ui, sans-serif;
+
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 20px;
+
+  /* Translucent surfaces let the animated wallpaper show through. */
+  --bg: #0a0612;
+  --surface: rgba(21, 13, 38, 0.62);
+  --surface-2: rgba(31, 20, 56, 0.58);
+  --line: rgba(192, 132, 252, 0.25);
+  --glass-blur: 18px;
+
+  /* Text */
+  --ink: #f7f2ff;
+  --mut: #b3a6d1;
+
+  /* Brand */
+  --pri: #c084fc;          /* purple: links, icons, active states */
+  --btn: #8b2be2;          /* purple: primary buttons */
+  --btn-hover: #7620c4;
+  --on: #ffffff;           /* text on primary buttons */
+  --accent: #fb4d6d;       /* red: highlights */
+  --bad: #e11d48;          /* red: destructive actions, errors */
+  --pos: #d8b4fe;          /* incoming money */
+
+  /* Hero / cards */
+  --hero-from: #12061f;
+  --hero-to: #5b21b6;
+  --hero-glow: rgba(244, 63, 94, 0.55);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+
+  color-scheme: dark;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}

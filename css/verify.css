@@ -1,0 +1,94 @@
+/* Verification window, status badges, recipient check and sign-up link. */
+.kyc { max-width: 440px; min-height: 100vh; margin: 0 auto; padding: 1.1rem; }
+.kyc__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; }
+.kyc__head .link-btn { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--mut); text-decoration: none; }
+.kyc__head .icon { width: 1.1rem; height: 1.1rem; }
+.kyc__step { color: var(--mut); font-size: 0.85rem; font-weight: 600; }
+.kyc__bar { height: 4px; margin-bottom: 1.4rem; overflow: hidden; background: var(--line); border-radius: 99px; }
+.kyc__bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--btn), var(--bad)); transition: width 0.4s; }
+.kyc__bar[data-step="1"] i { width: 33.333%; }
+.kyc__bar[data-step="2"] i { width: 66.667%; }
+.kyc__bar[data-step="3"] i { width: 100%; }
+.kyc h1 { margin: 0 0 0.4rem; font-size: 1.6rem; }
+.kyc > .mut { margin: 0 0 1.2rem; }
+
+/* Live photo: a green, blue and red ring turns around the camera circle; the glow shows the current step. */
+.kyc__ring { --ring: #22c55e; position: relative; width: 240px; height: 240px; margin: 0 auto 1.2rem; padding: 14px; border-radius: 50%; box-shadow: 0 0 34px -4px var(--ring); transition: box-shadow 0.4s; }
+.kyc__ring[data-color="blue"] { --ring: #3b82f6; }
+.kyc__ring[data-color="red"] { --ring: #ef4444; }
+.kyc__ring::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; animation: kyc-spin 3s linear infinite;
+  background: conic-gradient(#22c55e, #3b82f6, #ef4444, #22c55e);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000 calc(100% - 9px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000 calc(100% - 9px));
+}
+.kyc__cam { position: relative; display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; background: var(--surface-2); border-radius: 50%; }
+.kyc__cam video { width: 100%; height: 100%; max-height: none; border-radius: 0; transform: scaleX(-1); }
+.kyc__cam .icon { width: 96px; height: 96px; color: var(--mut); }
+.kyc__instr { min-height: 1.6em; margin: 0 0 0.6rem; text-align: center; font: 600 1.05rem var(--font-display); }
+.kyc__prog { height: 6px; margin-bottom: 0.4rem; overflow: hidden; background: var(--line); border-radius: 99px; }
+.kyc__prog i { display: block; width: 0; height: 100%; background: linear-gradient(90deg, #22c55e, #3b82f6, #ef4444); }
+.kyc__count { margin: 0 0 0.6rem; text-align: center; font-size: 0.8rem; }
+.kyc__legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem 1rem; margin: 0 0 1.2rem; padding: 0; color: var(--mut); font-size: 0.8rem; list-style: none; }
+.kyc__dot { display: inline-block; width: 0.6rem; height: 0.6rem; margin-right: 0.3rem; border-radius: 50%; }
+.kyc__dot--green { background: #22c55e; } .kyc__dot--blue { background: #3b82f6; } .kyc__dot--red { background: #ef4444; }
+.kyc__note { text-align: center; }
+
+.kyc__id { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.5rem; padding: 0.7rem 0.8rem; border: 1px solid var(--line); border-radius: var(--radius-sm); cursor: pointer; }
+.kyc__id:has(input:checked) { background: var(--surface-2); border-color: var(--btn); }
+.kyc__id input { flex: none; width: auto; accent-color: var(--btn); }
+.kyc__id small { display: block; color: var(--mut); }
+
+.kyc__center { display: grid; justify-items: center; gap: 0.7rem; padding-top: 1.5rem; text-align: center; }
+.kyc__center > * { margin: 0; }
+.kyc__center .btn { max-width: 320px; }
+.kyc__spin { width: 56px; height: 56px; border: 4px solid var(--line); border-top-color: var(--btn); border-radius: 50%; animation: kyc-spin 1s linear infinite; }
+.kyc__time { font: 700 2rem var(--font-display); font-variant-numeric: tabular-nums; }
+.kyc__bad, .kyc__good { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; }
+.kyc__bad { color: var(--accent); background: rgba(251, 77, 109, 0.14); }
+.kyc__good { color: #34d399; background: rgba(52, 211, 153, 0.14); }
+.kyc__bad .icon, .kyc__good .icon { width: 2.4rem; height: 2.4rem; }
+@keyframes kyc-spin { to { transform: rotate(360deg); } }
+
+.badge + .badge { margin-left: 0.35rem; }
+.badge--none { color: var(--mut); border-color: var(--mut); }
+.badge--semi { color: #60a5fa; border-color: #60a5fa; }
+.badge--full { color: #34d399; border-color: #34d399; }
+
+.verify-banner { display: flex; align-items: center; gap: 0.7rem; }
+.verify-banner p { flex: 1; margin: 0; font-size: 0.85rem; }
+.verify-banner .icon { flex: none; width: 1.6rem; height: 1.6rem; color: var(--accent); }
+
+/* "Is this the right person?" before money is sent. */
+.recip { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.8rem; padding: 0.7rem; background: var(--surface-2); border-radius: var(--radius); }
+.recip .avatar { width: 46px; height: 46px; font-size: 1rem; }
+.recip .avatar .icon { width: 1.5rem; height: 1.5rem; }
+.recip__who { display: grid; min-width: 0; }
+.recip__who b { overflow-wrap: anywhere; }
+.recip__who small { color: var(--mut); }
+.recip__amt { display: block; margin-bottom: 0.5rem; }
+.recip__warn { display: block; color: var(--accent); font-size: 0.85rem; }
+
+.auth__signup { margin: 1.1rem 0 0; text-align: center; color: var(--mut); font-size: 0.9rem; }
+.auth__signup .link-btn { color: var(--pri); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kyc__ring::before, .kyc__spin { animation-duration: 12s; }
+}
+
+.auth__accounts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: -0.3rem 0 1rem; }
+.auth__chip { padding: 0.3rem 0.75rem; color: var(--pri); background: var(--surface); border: 1px solid var(--line); border-radius: 99px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.auth__chip:hover { border-color: var(--btn); }
+
+.kyc__error { margin: 0 0 0.9rem; padding: 0.7rem 0.8rem; color: var(--accent); background: rgba(251, 77, 109, 0.12); border-radius: var(--radius-sm); font-size: 0.9rem; }
+.kyc .otp { margin-top: 0.2rem; }
+
+/* The light: while the live photo is taken the whole screen turns bright white so it lights your face. */
+body.fill-light {
+  --bg: #ffffff; --surface: #f4f1fa; --surface-2: #ece7f6; --line: #d9d0ea;
+  --ink: #16101f; --mut: #51476b;
+  background: #fff;
+  color: #16101f;
+}
+body.fill-light .kyc__ring { box-shadow: 0 0 70px 18px #ffffff, 0 0 0 6px #ffffff; }
+body.fill-light .kyc__cam { background: #fff; }

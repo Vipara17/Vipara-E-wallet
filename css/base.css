@@ -1,0 +1,130 @@
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-loading {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  color: #fff;
+  background:
+    linear-gradient(rgba(8, 5, 15, 0.48), rgba(8, 5, 15, 0.72)) center / cover no-repeat fixed,
+    url("../Video-Loop/Vipara%20Neon%20V%20Currency%20Loop.gif") center / cover no-repeat fixed;
+  opacity: 1;
+  transition: opacity 0.35s ease;
+}
+.app-loading.is-exiting { opacity: 0; pointer-events: none; }
+.app-loading__content { display: grid; justify-items: center; gap: 0.55rem; text-align: center; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6); }
+.app-loading__mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  margin-bottom: 0.35rem;
+  color: #f8eaff;
+  border-radius: 40% 60% 55% 45%;
+  background: radial-gradient(circle, rgba(192, 132, 252, 0.3), rgba(251, 77, 109, 0.12) 62%, transparent 72%);
+  font: 700 4.5rem/1 var(--font-display);
+  text-shadow: 0 0 18px rgba(192, 132, 252, 0.95), 0 0 36px rgba(251, 77, 109, 0.7);
+  animation: app-loader-float 2s ease-in-out infinite;
+}
+.app-loading__mark::before,
+.app-loading__mark::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(192, 132, 252, 0.9);
+  border-radius: 40% 60% 55% 45%;
+  animation: app-loader-orbit 6s linear infinite;
+}
+.app-loading__mark::after {
+  inset: 14px;
+  border-color: rgba(251, 77, 109, 0.9);
+  animation-direction: reverse;
+}
+.app-loading__content strong { font: 700 1.6rem var(--font-display); }
+.app-loading__content > span { color: rgba(255, 255, 255, 0.8); font-size: 0.9rem; }
+.app-loading__error { max-width: 32rem; margin: 0; color: #ffb4c0; font-size: 0.82rem; line-height: 1.45; overflow-wrap: anywhere; }
+.app-loading__track {
+  position: relative;
+  width: 168px;
+  height: 4px;
+  margin-top: 0.55rem;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.2);
+}
+.app-loading__track::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 38%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #c084fc, #fb4d6d);
+  animation: app-loader-progress 1.3s ease-in-out infinite;
+}
+@keyframes app-loader-float { 50% { transform: translateY(-5px) scale(1.025); } }
+@keyframes app-loader-orbit { to { transform: rotate(360deg); } }
+@keyframes app-loader-progress { 0% { transform: translateX(-110%); } 100% { transform: translateX(275%); } }
+@media (prefers-reduced-motion: reduce) {
+  .app-loading { background: linear-gradient(145deg, #10091b, #1d0d2b 55%, #190a17); transition: none; }
+  .app-loading__mark,
+  .app-loading__mark::before,
+  .app-loading__mark::after,
+  .app-loading__track::after { animation: none; }
+  .app-loading__track::after { width: 100%; }
+}
+
+/* Keeps content clear of the phone's status bar. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  z-index: 30;
+}
+
+h1, h2, h3, .logo, .big { font-family: var(--font-display); margin: 0; }
+h2 { font-size: 1.25rem; margin-bottom: 0.75rem; }
+h3 { font-size: 1rem; margin: 1.2rem 0 0.5rem; }
+p { margin: 0 0 0.5rem; }
+
+button, input, select { font: inherit; color: inherit; }
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible,
+a:focus-visible { outline: 2px solid var(--pri); outline-offset: 2px; }
+
+.icon {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.2em;
+}
+
+/* Small utilities */
+.mut { color: var(--mut); font-size: 0.85rem; }
+.mt { margin-top: 0.6rem; }
+.center { text-align: center; }
