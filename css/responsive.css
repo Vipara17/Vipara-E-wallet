@@ -2,6 +2,7 @@
   *, *::before, *::after { transition: none !important; }
 }
 
+
 /* ---------- Fit every screen size ---------- */
 [hidden] { display: none !important; }
 html, body { max-width: 100%; }
@@ -20,6 +21,7 @@ body { overflow-x: clip; }
 @media (min-width: 1000px) { .quick { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1200px) { main { max-width: 880px; } }
 
+
 @media (max-width: 1050px) {
   .home-layout { grid-template-columns:minmax(0,1fr); gap:0; }
   .home-promo-panel { position:static; margin-top:12px; }
@@ -35,4 +37,24 @@ body { overflow-x: clip; }
   .load-amounts span { min-height:44px; }
   .promo-ad { min-height:135px; }
   .home-balance-actions { grid-template-columns:minmax(0,1fr); }
+}
+
+
+
+/* Compact Home promo ad and move activity below the three ads on phones. */
+@media (max-width: 1050px) {
+  .home-promo-panel .promo-ad { min-height: 180px; }
+}
+
+@media (max-width: 560px) {
+  .home-content { display: contents; }
+  .home-content > .home-card-scene { order: 1; }
+  .home-content > .verify-banner { order: 2; }
+  .home-content > .card:not(.verify-banner):not(.home-activity) { order: 3; }
+  .home-promo-panel { order: 4; }
+  .home-content > .home-activity { order: 5; }
+  .home-promo-panel .promo-ad { min-height: 160px; padding: 14px; }
+  .promo-ad b { margin: 10px 0 6px; }
+  .promo-ad i { margin-top: 8px; }
+  .promo-ad small { padding-top: 8px; }
 }
