@@ -1,0 +1,125 @@
+/* Login and one-time-code screens. */
+.auth { max-width: 400px; margin: 8vh auto; padding: 1.25rem; }
+
+body.auth-screen {
+  background:
+    linear-gradient(rgba(8, 5, 15, 0.58), rgba(8, 5, 15, 0.7)) center / cover no-repeat fixed,
+    url("../Video-Loop/Vipara%20Neon%20V%20Currency%20Loop.gif") center / cover no-repeat fixed;
+}
+body.auth-screen::before { background: transparent; }
+
+.auth__mark {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 1rem;
+  color: #fff;
+  background: linear-gradient(135deg, var(--btn), var(--bad));
+  border-radius: 16px;
+  font: 700 1.6rem var(--font-display);
+  box-shadow: var(--shadow);
+}
+.auth__title { margin-bottom: 0.4rem; font-size: 1.8rem; line-height: 1.2; }
+.auth .mut { margin-bottom: 1.2rem; }
+
+/* Demo "text message" that carries the one-time code. */
+.sms {
+  margin-bottom: 1rem;
+  padding: 0.9rem 1rem;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--bad);
+  border-radius: var(--radius);
+}
+.sms__head { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.4rem; color: var(--mut); font-size: 0.75rem; font-weight: 600; }
+.sms p { margin: 0 0 0.4rem; }
+.sms__code { color: var(--pri); font: 700 1.25rem var(--font-display); letter-spacing: 0.12em; white-space: nowrap; }
+.sms small { color: var(--mut); }
+
+.otp { display: flex; justify-content: space-between; gap: 0.4rem; margin-bottom: 1rem; }
+.otp__box {
+  width: 100%;
+  min-width: 0;
+  padding: 0.75rem 0;
+  text-align: center;
+  font: 700 1.4rem var(--font-display);
+  caret-color: var(--pri);
+}
+
+/* ---------- MPIN login ---------- */
+.auth__phone {
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  width: 100%; margin-bottom: 1rem; padding: 0.75rem;
+  color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  font: 600 1.15rem var(--font-display); letter-spacing: 0.02em; cursor: pointer;
+}
+.auth__phone:hover { border-color: var(--btn); }
+.auth__phone .icon { width: 1.2rem; height: 1.2rem; color: var(--pri); }
+
+/* The violet and red box that holds the two ways to log in. */
+.auth-box {
+  padding: 1.2rem; color: #fff; text-align: center;
+  background: linear-gradient(135deg, rgba(91, 33, 182, 0.72) 0%, rgba(126, 34, 206, 0.58) 45%, rgba(190, 18, 60, 0.5) 120%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+}
+.auth-box__title { margin: 0 0 0.9rem; font: 600 1rem var(--font-display); }
+.auth-box .link-btn { margin-top: 0.9rem; color: #fff; }
+.auth-box .btn { background: #fff; color: #3b0764; }
+.auth-box .btn:hover { background: #f3e8ff; }
+.auth-box .icon { width: 1.5rem; height: 1.5rem; }
+
+.auth-box__choices { display: flex; gap: 0.75rem; }
+.auth-choice {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 1.1rem 0.5rem;
+  color: #fff; font-weight: 700; background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.3); border-radius: var(--radius); cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+.auth-choice:hover { background: rgba(255, 255, 255, 0.24); transform: translateY(-1px); }
+.auth-choice .icon { width: 2.2rem; height: 2.2rem; }
+
+.mpin__dots { display: flex; justify-content: center; gap: 0.85rem; }
+.mpin__dot { width: 14px; height: 14px; border: 2px solid rgba(255, 255, 255, 0.75); border-radius: 50%; transition: background 0.15s; }
+.mpin__dot.is-filled { background: #fff; }
+.mpin__dots.is-error { animation: shake 0.4s; }
+.mpin__error { min-height: 1.4em; margin: 0.6rem 0; color: #ffd6df; font-size: 0.85rem; }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; max-width: 280px; margin: 0 auto; }
+.keypad button {
+  display: grid; place-items: center; padding: 0.8rem 0; color: #fff; font: 600 1.3rem var(--font-display);
+  background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.24); border-radius: var(--radius); cursor: pointer;
+}
+.keypad button:active { background: rgba(255, 255, 255, 0.3); }
+.keypad .icon { width: 1.3rem; height: 1.3rem; }
+
+.fp { display: grid; justify-items: center; gap: 0.7rem; }
+.fp p { margin: 0; }
+.fp small { opacity: 0.85; }
+.fp__sensor {
+  display: grid; place-items: center; width: 104px; height: 104px; color: #fff; cursor: pointer;
+  background: rgba(255, 255, 255, 0.14); border: 2px solid rgba(255, 255, 255, 0.6); border-radius: 50%;
+}
+.fp__sensor .icon { width: 56px; height: 56px; }
+.fp__sensor.is-scanning { border-color: #fff; animation: pulse 1s infinite; }
+
+.locked { display: grid; justify-items: center; gap: 0.5rem; }
+.locked p { margin: 0; }
+.locked .btn { margin-top: 0.6rem; }
+
+/* "Lock my Account" sits centered under the box, with a line on each side. */
+.auth__lock { display: flex; align-items: center; gap: 0.8rem; margin: 1.3rem 0 0.9rem; }
+.auth__lock::before, .auth__lock::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.auth__help { display: flex; justify-content: center; gap: 1.8rem; }
+
+details { margin-bottom: 0.6rem; }
+summary { cursor: pointer; font-weight: 600; }
+details p { margin: 0.4rem 0 0; color: var(--mut); }
+
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@keyframes pulse { 50% { box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.18); } }
+@media (prefers-reduced-motion: reduce) {
+  .mpin__dots.is-error, .fp__sensor.is-scanning, .auth-choice { animation: none; transition: none; }
+}

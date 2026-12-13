@@ -1,0 +1,10 @@
+/* Activity screen: search + filters, result count, empty states and pager. */
+.filters .f { margin-bottom: 0.6rem; }
+.filters__row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.filters__row .f { margin-bottom: 0; }
+.count { margin: 0 0 0.4rem; }
+.empty { padding: 0.75rem 0; text-align: center; }
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding-top: 0.75rem; }
+.pager span { color: var(--mut); font-size: 0.85rem; }
+.pager .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+@media (max-width: 340px) { .filters__row { grid-template-columns: 1fr; } }
