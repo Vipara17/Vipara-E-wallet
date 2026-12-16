@@ -169,6 +169,7 @@ Object.assign(UI, {
   cancelButton() {
     const showCancel = State.view === "send" ||
       State.view === "load" ||
+      State.view === "receive" ||
       State.view === "scan" ||
       State.view === "bills" ||
       (State.view === "transfer" && (State.tab === "in" || State.tab === "out"));

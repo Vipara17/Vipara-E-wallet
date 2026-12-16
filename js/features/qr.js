@@ -58,7 +58,7 @@ const QR = {
     State.stream = null;
   },
 
-  /** Opens the camera (the only input on the Scan screen). Reads the QR live; "Take picture" reads one frame. */
+  /** Opens the mobile camera after the user chooses the scanner. */
   async startScan() {
     if (!Device.isMobile()) {
       return Dom.toast("QR camera scanning is available on mobile phones only.", true);
@@ -67,6 +67,8 @@ const QR = {
       return Dom.toast("Camera access requires a supported mobile browser and a secure HTTPS page.", true);
     }
 
+    Dom.$("#scan-choice").hidden = true;
+    Dom.$("#scan-workflow").hidden = false;
     const video = Dom.$("#cam");
     try {
       QR.stopScan();

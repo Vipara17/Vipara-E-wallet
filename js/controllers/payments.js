@@ -125,6 +125,7 @@
       );
     },
 
+    showMyQr: () => Router.go("receive"),
     startScan: () => QR.startScan(),
     snapScan: () => QR.snapScan(),
   });

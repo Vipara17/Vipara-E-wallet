@@ -177,7 +177,14 @@
   </template>
   <template id="view-scan">
     <h2>Scan QR</h2>
-    <div class="card scan">
+    <div class="card scan" id="scan-choice">
+      <p class="mut">Choose whether to share your QR code or scan someone else’s.</p>
+      <button class="btn" data-a="showMyQr">{{{receiveIcon}}} Show my QR code</button>
+      <button class="btn sec mt" data-a="startScan" {{{scannerDisabled}}}>{{{scanIcon}}} Scan a QR code</button>
+      <p class="mut">Camera scanning is available on mobile phones only.</p>
+      {{{cancelButton}}}
+    </div>
+    <div class="card scan" id="scan-workflow" hidden>
       <div class="scan__frame" id="scan-frame" hidden>
         <video id="cam" playsinline muted></video><span class="scan__guide" aria-hidden="true"></span>
       </div>
@@ -794,14 +801,14 @@
   <script defer src="js/features/auth.js"></script>
   <script defer src="js/features/mpin.js"></script>
   <script defer src="js/features/biometric.js"></script>
-  <script defer src="js/features/qr.js?v=20261212-mobile-camera-1"></script>
+  <script defer src="js/features/qr.js?v=20261216-qr-choice-1"></script>
   <script defer src="js/features/verify.js?v=20261209-1"></script>
   <script defer src="js/features/transaction-otp.js?v=20261209-1"></script>
   <script defer src="js/views/login.js"></script>
   <script defer src="js/views/home.js?v=20261212-home-activity-1"></script>
   <script defer src="js/views/send.js?v=20261209-primary-cancel-1"></script>
   <script defer src="js/views/receive.js?v=20261209-primary-cancel-1"></script>
-  <script defer src="js/views/scan.js?v=20261209-primary-cancel-1"></script>
+  <script defer src="js/views/scan.js?v=20261216-qr-choice-1"></script>
   <script defer src="js/views/bills.js?v=20261209-primary-cancel-1"></script>
   <script defer src="js/views/load.js?v=20261209-primary-cancel-1"></script>
   <script defer src="js/views/transfer.js?v=20261212-standalone-2"></script>
@@ -812,7 +819,7 @@
   <script defer src="js/views/verify.js"></script>
 
   <script defer src="js/controllers/auth.js"></script>
-  <script defer src="js/controllers/payments.js?v=20261209-1"></script>
+  <script defer src="js/controllers/payments.js?v=20261216-qr-choice-1"></script>
   <script defer src="js/controllers/load.js?v=20261209-1"></script>
   <script defer src="js/controllers/address.js"></script>
   <script defer src="js/controllers/receipt.js"></script>
